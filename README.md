@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/yossefbehairy/Loqman/actions/workflows/ci.yml/badge.svg)](https://github.com/yossefbehairy/Loqman/actions/workflows/ci.yml)
 ![Version](https://img.shields.io/badge/version-0.2.2-blue)
-![Tests](https://img.shields.io/badge/tests-586%20backend%20%7C%2044%20Node%20%7C%2089%20E2E-brightgreen)
+![Tests](https://img.shields.io/badge/tests-589%20backend%20%7C%2044%20Node%20%7C%20326%20E2E-brightgreen)
 ![Python](https://img.shields.io/badge/python-3.13-blue)
 ![Node](https://img.shields.io/badge/node-22-green)
 ![Platform](https://img.shields.io/badge/platform-Windows-blue)
@@ -112,7 +112,8 @@ Prerequisites: Python 3.13, Node 22, and Windows 10 or 11 for the desktop build.
 Start with the backend:
 
 ```powershell
-cd D:\AgentOS
+git clone https://github.com/yossefbehairy/Loqman.git
+cd Loqman
 copy .env.example .env
 cd backend
 python -m venv .venv
@@ -168,9 +169,9 @@ Copy `.env.example` to `.env` in the repository root and adjust what you need:
 
 Counts below are static counts of test definitions, taken when this section was written. They are not run results.
 
-- Backend: 586 pytest cases in `backend/tests` (including `backend/tests/pw`), 2 skipped.
+- Backend: 589 pytest cases in `backend/tests` (including `backend/tests/pw`).
 - Node: 44 tests in the 9 files `frontend/electron/*.test.cjs`.
-- End to end: 89 Playwright tests in one spec, `frontend/e2e/rusebot_ui.spec.ts`.
+- End to end: 326 Playwright tests across 29 specs in `frontend/e2e/` (including `rusebot_ui.spec.ts`).
 
 ```powershell
 # Backend
@@ -191,7 +192,7 @@ npx playwright test
 
 Playwright starts only the Vite dev server, and its bridge spawns the worker with `RUNTIME_MODE=mock` and an isolated data folder. Target the single spec with `npx playwright test e2e/rusebot_ui.spec.ts`.
 
-Continuous integration runs four jobs on every push:
+Continuous integration runs five jobs on every push and pull request:
 
 ```mermaid
 flowchart LR
@@ -199,6 +200,7 @@ flowchart LR
     Push --> Frontend["frontend: tsc -b, transport and bridge Node tests, oxlint, vite build"]
     Push --> E2E["e2e: Playwright on the mock runtime"]
     Push --> Scan["secrets scan (gitleaks)"]
+    Push --> Frozen["frozen-worker: PyInstaller build and smoke test"]
 ```
 
 `TEST_INFRA.md` describes the test layers and what each one covers. `TEST_READY.md` is now only a pointer.
@@ -210,7 +212,7 @@ backend/
   pyworker/          # the worker: stdlib-only Python, JSON Lines on stdin/stdout
     api/             # method handlers registered with @method (ceo, chat, convo, missions, org, system, ...)
     core/            # runs, run tools, approvals, deliverables, executions, backups
-    db/              # SQLite schema (version 17) and migrations
+    db/              # SQLite schema (version 18) and migrations
     engine/          # event hub, output validation, output sanitizer
     orchestration/   # CEO loop, CEO tools, planner
     runtime/         # providers.py (engine catalog), OpenCode, Claude Code, Codex, Antigravity, and mock adapters
@@ -221,7 +223,7 @@ frontend/
   src/rusebot/       # the UI: Shell.tsx, components/, state/, data/, lib/, styles.css
   src/api/           # transport.ts: call() and openStream() to the worker
   src/types/         # shared types
-  e2e/               # rusebot_ui.spec.ts (Playwright, mock runtime)
+  e2e/               # Playwright specs (mock runtime)
 pyinstaller/         # frozen worker spec and build and smoke-test scripts
 docs/                # worker protocol (PYWORKER.md), CEO control plan, dated audits and plans
 ```
