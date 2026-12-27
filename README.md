@@ -248,6 +248,10 @@ docs/                # worker protocol (PYWORKER.md), CEO control plan, dated au
 
 Read `CONTRIBUTING.md` first. Quality gates: `pytest`, the Node tests, `tsc -b`, `oxlint`, `vite build`, and `playwright` all pass before a release. Keep pull requests small and focused, with test evidence.
 
+## Contributors
+
+- [shimaa-os](https://github.com/shimaa-os)
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
